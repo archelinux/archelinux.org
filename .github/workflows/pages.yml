@@ -1,4 +1,4 @@
-name: Publish website
+name: Publish legacy links and mirror
 on:
   push:
     branches: [main]
@@ -19,6 +19,10 @@ jobs:
       artifact: ${{ steps.name.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: archelinux/archelinux.github.io
+          ref: pages
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -34,8 +38,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Stage public pages and assets
         run: |
-          mkdir public
-          cp -r index.html llms.txt style.css assets community docs download issues news packages wiki LICENSE public/
+          python scripts/stage_site.py public --legacy
+          python scripts/check_site.py public
           python scripts/stage_mirror.py public/mirror/stable
       - id: name
         run: echo "artifact=site-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
